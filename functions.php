@@ -14,4 +14,19 @@ function admin_style() {
   wp_enqueue_style('admin-styles', get_stylesheet_directory_uri().'/admin.css');
 }
 add_action('admin_enqueue_scripts', 'admin_style');
-          ?>
+
+
+
+/**
+ * rimozione handheld_footer_bar di STOREFRONT
+ *
+ */
+/*
+ add_action( 'init', 'jk_remove_storefront_handheld_footer_bar' );
+
+ function jk_remove_storefront_handheld_footer_bar() {
+   remove_action( 'storefront_footer', 'storefront_handheld_footer_bar', 999 );
+ }
+ */
+
+ ?>
