@@ -66,5 +66,36 @@ add_action('admin_enqueue_scripts', 'admin_style');
  <!-- End Google Tag Manager -->
  <?php
  }
- ?>
+ /* Aggiugno post type Slider
+   add_action( 'init', 'create_posttype' );
+   function create_posttype() {
+    register_post_type( 'slider',
+      array(
+        'labels' => array(
+          'name' => __( 'Sliders' ),
+          'singular_name' => __( 'Slider' )
+        ),
+        'public' => true,
+        'has_archive' => true,
+        'rewrite' => array('slug' => 'elenco-slides'),
+        'show_in_rest' => true,// supporto per gutemberg
+        //Aggiunti i support necessari al post type
+        'supports' => array( 'title','excerpt','thumbnail', 'editor'),
+      )
+    );
+   }
+ */
+ define( 'WPMS_ON', true );
+ define( 'WPMS_SMTP_HOST', 'mail.smtp2go.com');
+ define( 'WPMS_SMTP_PORT', '2525');
+ define( 'WPMS_SSL', 'TLS');
+ define( 'WPMS_SMTP_AUTH', true);
+ define( 'WPMS_SMTP_USER', 'grupporetina.com');
+ define( 'WPMS_SMTP_PASS', 'Retina@2020' );
+
+
+
+
+
+
  ?>
