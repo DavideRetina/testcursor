@@ -28,16 +28,25 @@
 	<header id="masthead" class="site-header navbar-static-top <?php echo wp_bootstrap_starter_bg_class(); ?>" role="banner">
         <div class="container">
             <nav class="navbar navbar-expand-xl p-0">
-                <div class="navbar-brand">
-                    <?php if ( get_theme_mod( 'wp_bootstrap_starter_logo' ) ): ?>
-                        <a href="<?php echo esc_url( home_url( '/' )); ?>">
-                            <img src="<?php echo esc_attr(get_theme_mod( 'wp_bootstrap_starter_logo' )); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
-                        </a>
-                    <?php else : ?>
-                        <a class="site-title" href="<?php echo esc_url( home_url( '/' )); ?>"><?php esc_url(bloginfo('name')); ?></a>
-                    <?php endif; ?>
+              <div class="navbar-brand">
+                  <?php
+                      if ( function_exists( 'the_custom_logo' ) ) {
+                          $custom_logo_id = get_theme_mod( 'custom_logo' );
+                          $custom_logo_url = wp_get_attachment_image_url( $custom_logo_id , 'full' );
+                      ?>
 
-                </div>
+                          <?php if ( get_theme_mod( 'custom_logo' ) ): ?>
+                              <a href="<?php echo esc_url( home_url( '/' )); ?>">
+                                  <img src="<?php echo esc_url( $custom_logo_url ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+                              </a>
+                          <?php else : ?>
+                              <a class="site-title" href="<?php echo esc_url( home_url( '/' )); ?>"><?php esc_url(bloginfo('name')); ?></a>
+                          <?php endif; ?>
+
+                      <?php
+                      }
+                  ?>
+              </div>
                 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-nav" aria-controls="" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
