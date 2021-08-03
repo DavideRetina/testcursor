@@ -1,7 +1,9 @@
 <?php
 $post_id=get_the_ID();
+$col= 12/$atts['columns'];
+$cols = "col-".$col;
 ?>
-<div class=" <?php echo $atts['item_custom_classes'];?> ">
+<div class=" <?php echo $atts['item_custom_classes'];?> <?php echo $cols;?> ">
 <div class="wrapper">
    <div class="loop-item-title">
      <?php
