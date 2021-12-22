@@ -1,6 +1,7 @@
 <?php
 function post_list_shortcode($atts, $content = null)
 {
+
   global $post;
 
   $atts = shortcode_atts(
@@ -10,11 +11,12 @@ function post_list_shortcode($atts, $content = null)
     'post_type'=>'post',
     'post_status' => 'publish',
     'offset'=>0,
+	'meta_key'=> null,
     'orderby' => 'date',
     'order' => 'DESC',
     'container_custom_classes' => '',
     'container_custom_id' => '',
-    'item_custom_classes' => 'item-list',
+    'item_custom_classes' => 'item-list ',
     'template' => 'shortcode-loop',
     'category_name' => '',
     'category_id' => '',
@@ -22,15 +24,22 @@ function post_list_shortcode($atts, $content = null)
     'category__not_in' => '',
     'post__not_in'=> null,
     'post__in'=>null,
-    'background_image' => true,
-    'thumb_size' => 'project-archive',
-    'exclude_current'=>false,
-    'columns' => 3
+    'background_image' =>1,
+    'thumb_size' => 'shortcode',
+    'exclude_current'=>0,
+    'columns' => 3,
+    'slide' =>false,
+
+     'item_per_slide' =>9,
        ),
       $atts,
       'elenco_post'
   );
-  //var_dump($atts);
+  $atts['slide'] = filter_var($atts['slide'],FILTER_VALIDATE_BOOLEAN);
+  $atts['background_image'] = filter_var($atts['background_image'],FILTER_VALIDATE_BOOLEAN);
+  $atts['exclude_current'] = filter_var($atts['exclude_current'],FILTER_VALIDATE_BOOLEAN);
+
+
   $term = get_term_by( 'name',$atts['category_name'], $atts['taxonomy'] );
   $status = explode(',', $atts['post_status']);
   $post_type = (isset($atts['post_type']) && strlen($atts['post_type']))?explode(',', $atts['post_type']):array('post');
@@ -42,6 +51,7 @@ function post_list_shortcode($atts, $content = null)
   $category__name = (isset($atts['category_name']) && strlen($atts['category_name']))?explode(',', $atts['category_name']):array();
   $taxonomy= (isset($atts['taxonomy']) && strlen($atts['taxonomy']))?$atts['taxonomy']:'cat-business-area';
   $thumbsize = $atts['thumb_size'];
+
   $args = array(
     //(isset($atts['xxx']) && strlen($atts['xxx']))?
     'post_type'=>$post_type,
@@ -49,16 +59,21 @@ function post_list_shortcode($atts, $content = null)
     'category_id'=>(isset($atts['category_id']) && strlen($atts['category_id']))?$atts['category_id']:'',
     'orderby'=>(isset($atts['orderby']) && strlen($atts['orderby']))?$atts['orderby']:'',
     'order'=>(isset($atts['order']) && strlen($atts['order']))?$atts['order']:'',
+	//  'orderby'=>'meta_value_num ',
+    //'order'=>'ASC',
+		//'meta_key'=>$atts['meta_key'],
     'post_status' =>$status,
     'paged' => '1',
     'offset'=>$atts['offset'],
     'post__in'=>$post__in,
     'post__not_in'=>$post__not_in,
-  );
 
-  if (!isset($atts['exclude_current']) || !$atts['exclude_current']) {
+  );
+if (isset($atts['meta_key']) && strlen($atts['meta_key'])) {
+    $args['meta_key' ] = $atts['meta_key'];
+    };
+  if (!isset($atts['exclude_current']) && !$atts['exclude_current']) {
     $args['post__not_in'] = array($post->ID);
-    //var_dump ($args['post__not_in']);
   }
 
   if (isset($atts['category__in']) && strlen($atts['category__in'])) {
@@ -80,20 +95,39 @@ function post_list_shortcode($atts, $content = null)
           ),
       );
   };
+   if (isset($atts['meta_key']) && strlen($atts['meta_key'])) {
+
+   }
   $content = '';
-  //var_dump($args);
+
   $query = new WP_Query($args);
   $content='';
-  $content .='<div id="'.$atts['container_custom_id'].'" class="shortcode post-list '.$atts['container_custom_classes'].'">';
+  //((bool) $atts['background_image'])?'background-image':''
+
+
+ if($atts['background_image']){
+   $atts['container_custom_classes'] = $atts['container_custom_classes']." background-image";
+ }
+ if($atts['slide']){
+   $i=$atts['item_per_slide'];
+    $atts['container_custom_classes'] = $atts['container_custom_classes']." paginate-slide";
+ }
+
+  $content .='<div id="'.$atts['container_custom_id'].'" class="shortcode post-list '. $atts['post_type'] ." ".$atts['container_custom_classes'].'">';
   if ($query->have_posts()) {
     //$content .='<div class="row">';
     // Start looping over the query results.
-    if ('' != locate_template('template-parts/'.$atts['template'].'.php')):
+    if ('' != locate_template('template-parts/'.$atts['template'].'.php')){
+      if($atts['slide']){
+        $newslide=true;
+        $content .="<div class = slide>";
+      }
       while ($query->have_posts()) {
-        $counter++;
+        if($atts['slide']){
+          $i--;
+        }
         $query->the_post();
        //var_dump($atts['post__in']);
-
        if (isset($atts['taxonomy'])&& strlen($atts['taxonomy'])) {
          $terms = wp_get_post_terms(get_the_ID(), $atts['taxonomy']);
          if (count($terms)) {
@@ -107,12 +141,24 @@ function post_list_shortcode($atts, $content = null)
        include(locate_template('template-parts/'.$atts['template'].'.php'));
        $content .= ob_get_clean();
        // Contents of the queried post results go here.
+        if($atts['slide']){
+         if(0 ===$i){
+           $i=$atts['item_per_slide'];
+           $content .="</div><!-- chiudi slide-->";
+           $content .="<div class = slide>";
+         }
+       }
       }
-    else:
+      if($atts['slide']){
+        $content .="</div><!-- chiudi slide-->";
+      }
+
+    }else{
       echo 'verificare che il template template-parts/'.$atts['template'].' esista';
       //$content .='</div><!-- end loop row -->';
-    endif;
+    };
     wp_reset_query();
+    wp_reset_postdata();
   }else{
     ?>
     <span class="message"> Non ci sono articoli per la categoria   <?php //echo $atts['category_name']; ?></span>
@@ -120,19 +166,7 @@ function post_list_shortcode($atts, $content = null)
   }
   $content .='</div><!-- end shortcode -->';
   apply_filters('after_shortcode_container',$content );
-  if('projects' ==$atts['post_type']){
-    $url = 'http://www.enereco.com/projects_portfolio/';
-    $wpml_permalink = apply_filters( 'wpml_permalink', $url , ICL_LANGUAGE_CODE );
-    $content .='<section class="other-project-button ">
-      <div class="section-content">
-        <div class="vc_btn3-container">
-          <a  class="vc_general vc_btn3" href="'.  $wpml_permalink.'">'.
-          __("All Projects",'bootstrap-child').'
-          </a>
-        </div>
-      </div>
-    </section>';
-  }
+
   return $content;
 }
 add_shortcode('post_list_shortcode', 'post_list_shortcode');
@@ -141,6 +175,7 @@ function get_categories_with_image($atts, $content = null)
 {
     $atts = shortcode_atts(array(
     'max' => '99',
+    'columns' => '3',
     'depth' => '2',
     'show_posts' => false,
     'post_type' => 'post',
@@ -153,36 +188,55 @@ function get_categories_with_image($atts, $content = null)
     'fields' => 'all',
     'template' => 'shortcode-category-loop',
     'image_size' => 'thumbnail',
-    'background_image' => false,
-
+    'background_image' => true,
+    'thumb_size' => 'shortcode',
+    'exclude_current' =>false,
+    'slide' =>true,
+    'item_per_slide' =>9,
     'container_custom_classes' => 'shortcode cat-list',
+    'meta_key'          => null,
+    'orderby'           => 'meta_value_num',
+    'order'             => 'ASC',
     ), $atts, 'categories_list_shortcode');
 
-    $exclude = explode(',', $atts['exclude']);
-    $include = explode(',', $atts['include']);
+    if($atts['exclude'])$exclude = explode(',', $atts['exclude']);
+    if($atts['include'])$include = explode(',', $atts['include']);
     // TODO rendere multilingia gli id passati come parametri
     $args=array(
     'taxonomy' => $atts['taxonomy'],
     'fields' => $atts['fields'],
     'hide_empty' => (bool)$atts['hide_empty'],
     'include' =>$include,
-    'exclude' =>$exclude,
+    'exclude' =>'3,4,5',
     'parent' => apply_filters( 'wpml_object_id',$atts['parent'],$atts['taxonomy'] ),
     'name'=> $atts['category_name'],
     'number'=> $atts['max'],
   );
+  $atts['slide'] = filter_var($atts['slide'],FILTER_VALIDATE_BOOLEAN);
+  $atts['background_image'] = filter_var($atts['background_image'],FILTER_VALIDATE_BOOLEAN);
+  $atts['exclude_current'] = filter_var($atts['exclude_current'],FILTER_VALIDATE_BOOLEAN);
 
+  if (isset($atts['meta_key']) && strlen($atts['meta_key'])) {
+    $args['meta_key' ] = $atts['meta_key'];
+    $args['orderby' ] = $atts['orderby'];
+    $args['order'  ]  = $atts['order'];
+  };
+  $thumbsize = $atts['thumb_size'];
+  var_dump($args);
   $terms = get_terms( $args );
-  //var_dump((bool)$atts['hide_empty']);
-  //var_dump($terms);
-  $content = '<div  class="shortcode post-lis custom-shortcode '.$atts['container_custom_classes'].' ">';
+
+   if($atts['background_image']){
+        $atts['container_custom_classes'] = $atts['container_custom_classes']." background-image";
+      }
+  $content = '<div  class="shortcode post-list custom-shortcode '.$atts['container_custom_classes'].' ">';
   foreach( $terms as $term ) :
+
+
     $inhome= get_field('evidenza',$term);
     $image =  get_field('immagine',$term);
     $color =  get_field('colore',$term);
     $image_size =  $atts['image_size'];
     $children = get_term_children( $term->term_id,  $atts['taxonomy'] );
-    //  if($inhome):
       if( '' != locate_template( 'template-parts/'.$atts['template'].'.php' ) ):
         ob_start();
         include(locate_template('template-parts/'.$atts['template'].'.php'));
@@ -191,7 +245,6 @@ function get_categories_with_image($atts, $content = null)
         echo 'verificare che il template template-parts/'.$atts['template'].' esista';
       endif;
 
-    //endif;
     endforeach;
     $content .='</div>';
     wp_reset_query();
