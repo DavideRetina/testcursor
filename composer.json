@@ -1,11 +1,11 @@
 {
     "name": "retina/wp-bootstrap-starter-child",
-    "description": "theme child per bootstrap",
+    "description": "Tema Child Boostrap con gutemberg",
     "type": "wordpress-theme",
     "authors": [
         {
-            "name": "elisa urbinati",
-            "email": "urbinati@grupporetina.com"
+            "name": "Davide Forcina",
+            "email": "forcina@grupporetina.com"
         }
     ],
     "require": {
