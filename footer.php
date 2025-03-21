@@ -10,22 +10,24 @@
  */
 
 ?>
-<?php if(!is_page_template( 'blank-page.php' ) && !is_page_template( 'blank-page-with-container.php' )): ?>
+
+
+
 			</div><!-- .row -->
 		</div><!-- .container -->
 	</div><!-- #content -->
-    <?php get_template_part( 'footer-widget' ); ?>
-	<footer id="colophon" class="site-footer <?php echo wp_bootstrap_starter_bg_class(); ?>" role="contentinfo">
-		<div class="container pt-3 pb-3">
-            <div class="site-info">
-                &copy; <?php echo date('Y'); ?> <?php echo '<a href="'.home_url().'">'.get_bloginfo('name').'</a>'; ?>
-                <span class="sep"> | </span>
-                <a class="credits" href="https://afterimagedesigns.com/wp-bootstrap-starter/" target="_blank" title="Wordpress Technical Support" alt="Bootstrap Wordpress Theme"><?php echo esc_html__('Bootstrap Wordpress Theme','wp-bootstrap-starter'); ?></a>
+ 	<footer id="colophon" class="site-footer <?php echo wp_bootstrap_starter_bg_class(); ?>" role="contentinfo">
+      
+  <div 
+  
+    class="wp-block-group full-boxed has-white-color has-text-color has-background has-link-color wp-elements-247159b9ee5108be27366b36de042c19"
+>
+    <div
+        class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+        
+        <?php display_block_pattern( 'footer' ); ?>
 
-            </div><!-- close .site-info -->
-		</div>
 	</footer><!-- #colophon -->
-<?php endif; ?>
 </div><!-- #page -->
   <?php  do_action('bootstrap_child_after_site'); ?>
 <?php wp_footer(); ?>
