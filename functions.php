@@ -3,6 +3,8 @@
 // Include i file PHP per la personalizzazione del tema e le utility.
 include ('inc/customizer/customizer.php');
 include ('inc/utilities/retina_function_posttype.php');
+include ('inc/installation/install_theme_functions.php');
+
 
 /**
  * Aggiunge gli stili e gli script del tema child.
@@ -16,11 +18,8 @@ function wp_bootstrap_starter_child_enqueue_styles()
   
   // Carica lo script Slick (carosello) del tema child.
   wp_enqueue_script( 'child-slick', get_stylesheet_directory_uri() . '/assets/js/vendor/slick.min.js',array('jquery'));
-  
-  // Script commentati che possono essere utilizzati per ulteriori funzionalità.
-  //wp_enqueue_script( 'child-salvattore', get_stylesheet_directory_uri() . '/assets/js/vendor/salvattore.min.js',array(),'',true);
-  //wp_enqueue_script( 'child-match', get_stylesheet_directory_uri() . '/assets/js/jquery.matchHeight.js',array('jquery'));
-  
+
+
   // Carica uno script personalizzato per il tema child.
   wp_enqueue_script( 'child-custom', get_stylesheet_directory_uri() . '/assets/js/custom.js',array('jquery'));
 }
