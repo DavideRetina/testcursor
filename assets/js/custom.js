@@ -48,11 +48,6 @@ jQuery(document).ready(function(){
     // instead of a settings object
   ]
 	});
-
-    jQuery('#carousel-home .slide-content').matchHeight();
-
-
-
 });
 
 
